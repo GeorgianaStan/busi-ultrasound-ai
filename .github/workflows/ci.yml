@@ -1,0 +1,92 @@
+# Pipeline CI/CD: la fiecare push / pull request
+#   1. lint  -> stil și erori statice (ruff)
+#   2. test  -> teste unitare, API și pipeline ML pe date sintetice (pytest + coverage)
+#   3. e2e   -> pornește serverul și testează interfața cu Playwright
+#   4. docker-> verifică faptul că imaginea Docker se construiește
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  lint:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: astral-sh/setup-uv@v6
+      - run: uvx ruff check src tests scripts
+
+  test:
+    needs: lint
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: astral-sh/setup-uv@v6
+        with: { python-version: "3.12", enable-cache: true }
+      - name: Instalare dependențe (uv.lock, PyTorch CPU)
+        run: uv sync --locked
+      - name: Teste + acoperire
+        run: uv run pytest --cov --cov-report=xml --junitxml=reports/junit.xml
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: test-reports
+          path: |
+            reports/junit.xml
+            coverage.xml
+
+  e2e:
+    needs: test
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: astral-sh/setup-uv@v6
+        with: { python-version: "3.12", enable-cache: true }
+      - name: Instalare
+        run: |
+          uv sync --locked
+          uv run playwright install --with-deps chromium
+      - name: Model de test pe date sintetice
+        env:
+          BUSI_DATA_DIR: ci/data
+          BUSI_ARTIFACTS_DIR: ci/artifacts
+          BUSI_REPORTS_DIR: ci/reports
+          BUSI_PRETRAINED: "false"
+          BUSI_EPOCHS_CNN: "2"
+          BUSI_IMG_SIZE: "96"
+        run: |
+          uv run python scripts/make_synthetic_dataset.py --out ci/data/raw --per-class 15
+          uv run python -m busi.pipeline all --models "CNN simplu"
+      - name: Pornire server + teste UI
+        env:
+          BUSI_ARTIFACTS_DIR: ci/artifacts
+          BUSI_DB_URL: sqlite:///ci/e2e.db
+        run: |
+          uv run uvicorn busi.api.main:app --port 8000 &
+          timeout 60 bash -c 'until curl -sf localhost:8000/api/health; do sleep 1; done'
+          uv run pytest -m e2e tests/e2e --base-url http://localhost:8000 -o addopts="" \
+            --screenshot only-on-failure --output test-results
+      - uses: actions/upload-artifact@v4
+        if: failure()
+        with:
+          name: playwright-screenshots
+          path: test-results
+
+  docker:
+    needs: test
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: docker/setup-buildx-action@v3
+      - uses: docker/build-push-action@v6
+        with:
+          context: .
+          push: false
+          tags: busi-ultrasound-ai:ci

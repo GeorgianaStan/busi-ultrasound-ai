@@ -1,0 +1,36 @@
+{
+  "n_images": 778,
+  "class_counts": {
+    "normal": 133,
+    "benign": 436,
+    "malignant": 209
+  },
+  "imbalance_ratio": 3.28,
+  "median_width": 564,
+  "median_height": 474,
+  "min_size": [
+    190,
+    310
+  ],
+  "max_size": [
+    1048,
+    719
+  ],
+  "multi_mask_images": 17,
+  "median_tumor_area_pct": {
+    "benign": 3.8,
+    "malignant": 12.14
+  },
+  "missing_values": 0,
+  "cleaning": {
+    "initial": 780,
+    "conflicting_labels_removed": 1,
+    "exact_duplicates_removed": 0,
+    "final": 778
+  },
+  "split_counts": {
+    "train": 544,
+    "val": 117,
+    "test": 117
+  }
+}

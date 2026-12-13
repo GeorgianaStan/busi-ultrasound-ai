@@ -1,0 +1,39 @@
+# Python
+__pycache__/
+*.py[cod]
+*.egg-info/
+.venv/
+venv/
+.pytest_cache/
+.ruff_cache/
+.coverage
+coverage.xml
+htmlcov/
+.ipynb_checkpoints/
+
+# Date și modele (mari, se regenerează cu `make pipeline`)
+data/
+artifacts/models/*.pth
+# ...dar modelul final se urcă, ca aplicația să pornească fără reantrenare
+!artifacts/models/resnet18.pth
+ci/
+test-results/
+
+# Rapoarte: păstrăm graficele și metricile (arată rezultatele direct pe GitHub)
+reports/junit.xml
+
+# Sistem
+.idea/
+.DS_Store
+Thumbs.db
+.env
+
+# Prezentare
+presentation/node_modules/
+
+# Note personale de pregătire (nu se urcă pe GitHub)
+GHID_PREZENTARE.md
+NOTE_PREZENTARE.md
+
+# Exportul PDF al prezentării rămâne doar local
+presentation/BUSI_AI_prezentare.pdf

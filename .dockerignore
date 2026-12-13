@@ -1,0 +1,13 @@
+.git
+.venv
+venv
+data
+reports
+notebooks
+tests
+ci
+presentation
+*.pptx
+__pycache__
+.pytest_cache
+.ruff_cache

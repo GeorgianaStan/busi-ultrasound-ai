@@ -1,0 +1,13 @@
+services:
+  api:
+    build: .
+    image: busi-ultrasound-ai:latest
+    ports:
+      - "8000:8000"
+    volumes:
+      - ./artifacts:/app/artifacts:ro   # modelul antrenat local (make pipeline)
+      - busi-data:/app/data             # baza de date SQLite persistentă
+    restart: unless-stopped
+
+volumes:
+  busi-data:

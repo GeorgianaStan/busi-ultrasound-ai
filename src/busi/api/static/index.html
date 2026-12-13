@@ -1,0 +1,103 @@
+<!DOCTYPE html>
+<html lang="ro">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>BUSI AI · Analiza ecografiilor mamare</title>
+  <link rel="stylesheet" href="/static/styles.css" />
+</head>
+<body>
+  <header class="topbar">
+    <div class="brand">
+      <span class="logo" aria-hidden="true">◎</span>
+      <div>
+        <h1>BUSI&nbsp;AI</h1>
+        <p>Clasificarea ecografiilor mamare cu Deep Learning</p>
+      </div>
+    </div>
+    <div class="status" data-testid="model-status">
+      <span class="dot" id="status-dot"></span><span id="status-text">Se verifică modelul…</span>
+    </div>
+  </header>
+
+  <main>
+    <section class="card upload-card">
+      <h2>1. Încarcă o ecografie</h2>
+      <label id="dropzone" class="dropzone" data-testid="dropzone">
+        <input id="file-input" type="file" accept="image/png,image/jpeg,image/bmp,image/webp"
+               data-testid="file-input" hidden />
+        <div class="dz-icon" aria-hidden="true">⬆</div>
+        <div><strong>Trage imaginea aici</strong> sau <span class="link">alege un fișier</span></div>
+        <small>PNG / JPG, maxim 10 MB</small>
+      </label>
+      <p id="error" class="error" role="alert" data-testid="error" hidden></p>
+    </section>
+
+    <section id="result" class="card result-card" data-testid="result" hidden>
+      <h2>2. Rezultat</h2>
+      <div class="result-grid">
+        <figure>
+          <img id="preview" alt="Ecografia încărcată" />
+          <figcaption>Imaginea originală</figcaption>
+        </figure>
+        <figure>
+          <img id="gradcam" alt="Harta Grad-CAM" data-testid="gradcam" />
+          <figcaption>Grad-CAM: zonele care au contat pentru decizie (roșu = important)</figcaption>
+        </figure>
+        <div class="verdict">
+          <div id="verdict-badge" class="badge" data-testid="verdict"></div>
+          <p class="confidence">Încredere: <strong id="confidence" data-testid="confidence"></strong></p>
+          <div id="bars" class="bars" data-testid="probabilities"></div>
+          <p class="meta" id="meta"></p>
+          <div class="feedback" data-testid="feedback">
+            <p>Diagnosticul medicului (feedback):</p>
+            <div class="fb-buttons">
+              <button data-label="normal">Normal</button>
+              <button data-label="benign">Benign</button>
+              <button data-label="malignant">Malign</button>
+            </div>
+            <p id="fb-msg" class="fb-msg" data-testid="feedback-msg"></p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="two-col">
+      <div class="card">
+        <h2>Performanța modelului (set de test)</h2>
+        <div id="model-metrics" class="metrics" data-testid="model-metrics">
+          <p class="muted">Modelul nu este încă disponibil.</p>
+        </div>
+      </div>
+      <div class="card">
+        <h2>Monitorizare</h2>
+        <div id="stats" class="metrics" data-testid="stats"></div>
+      </div>
+    </section>
+
+    <section class="card">
+      <div class="row-between">
+        <h2>Istoricul analizelor</h2>
+        <button id="refresh" class="ghost" data-testid="refresh-history">↻ Reîncarcă</button>
+      </div>
+      <div class="table-wrap">
+        <table data-testid="history-table">
+          <thead>
+            <tr><th>#</th><th>Data</th><th>Fișier</th><th>Predicție</th><th>Încredere</th>
+                <th>Feedback medic</th><th>Timp</th></tr>
+          </thead>
+          <tbody id="history"></tbody>
+        </table>
+      </div>
+    </section>
+
+    <p class="disclaimer">
+      ⚠ Proiect educațional (curs Machine Learning). Nu este un dispozitiv medical și nu
+      înlocuiește diagnosticul unui medic specialist. Date: BUSI, Al-Dhabyani et al., 2020.
+      · <a href="/docs" target="_blank">Documentație API</a>
+    </p>
+  </main>
+
+  <script src="/static/app.js"></script>
+</body>
+</html>
